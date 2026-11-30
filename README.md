@@ -1,9 +1,21 @@
 # FileUnlock
 
 FileUnlock is a lightweight, native Windows 11 utility for identifying which
-processes are using or locking a file. The project is in its foundation phase.
-The CLI currently shows help and version information. File-lock detection is
-planned for a later phase.
+processes are using or locking a file. The core library can scan individual local
+files through Windows Restart Manager. The CLI currently shows help and version
+information.
+
+`fileunlock::scan_file` accepts an absolute or relative `std::filesystem::path`,
+including spaces and Unicode characters. It returns process identities (PID and
+creation time) and application metadata, or a structured scan error with the
+failed operation and a native error code when available.
+
+Restart Manager reports processes using the registered file. Its results may
+omit processes holding blocking file handles. An empty result gives no guarantee
+that Windows will allow deletion or renaming. The scanner targets regular local
+files. It rejects UNC paths, mapped network drives, device namespace paths,
+alternate data streams, and files marked as reparse points. Long paths and paths
+through reparse-point directories are outside the verified scope.
 
 ## Requirements
 
@@ -12,8 +24,8 @@ planned for a later phase.
 - CMake 3.25 or later (includes CTest) and Ninja
 - Optional: VS Code with the recommended C/C++ and CMake Tools extensions
 
-The project uses C++23 and the static MSVC runtime. Future system integration
-will use the Win32 API. GitHub Actions builds and tests both presets.
+The project uses C++23, the Win32 API, and the static MSVC runtime. GitHub Actions
+builds and tests both presets.
 
 ## Build and test
 
