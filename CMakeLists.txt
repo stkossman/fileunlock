@@ -6,14 +6,19 @@ if(NOT WIN32 OR NOT CMAKE_CXX_COMPILER_ID STREQUAL "MSVC"
     message(FATAL_ERROR "FileUnlock requires MSVC targeting Windows x64.")
 endif()
 
-add_library(fileunlock_core STATIC src/core/version.cpp)
+add_library(fileunlock_core STATIC
+    src/core/version.cpp
+    src/windows/restart_manager_scanner.cpp
+)
 target_include_directories(fileunlock_core PUBLIC include)
+target_compile_features(fileunlock_core PUBLIC cxx_std_23)
 target_compile_definitions(fileunlock_core PRIVATE FILEUNLOCK_VERSION="${PROJECT_VERSION}")
+target_link_libraries(fileunlock_core PRIVATE Rstrtmgr)
 
 add_executable(fileunlock_cli src/cli/main.cpp)
 target_link_libraries(fileunlock_cli PRIVATE fileunlock_core)
 
-foreach(target IN ITEMS fileunlock_core fileunlock_cli)
+function(fileunlock_configure_target target)
     set_target_properties(${target} PROPERTIES
         CXX_STANDARD 23
         CXX_STANDARD_REQUIRED YES
@@ -22,7 +27,10 @@ foreach(target IN ITEMS fileunlock_core fileunlock_cli)
     )
     target_compile_options(${target} PRIVATE /W4 /permissive- /utf-8)
     target_compile_definitions(${target} PRIVATE UNICODE _UNICODE)
-endforeach()
+endfunction()
+
+fileunlock_configure_target(fileunlock_core)
+fileunlock_configure_target(fileunlock_cli)
 
 include(CTest)
 if(BUILD_TESTING)
