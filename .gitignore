@@ -66,3 +66,8 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Local development settings
+CMakeUserPresets.json
+.vscode/*
+!.vscode/extensions.json
